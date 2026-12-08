@@ -45,8 +45,11 @@ Create a directory for the VTA and run the setup wizard:
 cd ~
 mkdir vta
 cd ~/vta
+(umask 077 && openssl rand -hex 32 > seed.passphrase)
 vta setup
 ```
+
+The `openssl` line creates `seed.passphrase`, readable by your user only (mode `0600`). The VTA encrypts its seed with this passphrase, and setup needs the file to exist before it asks for it. `realpath seed.passphrase` prints the full path you'll enter below.
 
 When prompted, use the values below. Replace `yourdomain.com` with your actual domain.
 
@@ -63,8 +66,10 @@ When prompted, use the values below. Replace `yourdomain.com` with your actual d
 | Audit-log retention (days) [28]: | Press **Enter** (use default) |
 | Data directory [data/vta]: | Press **Enter** (use default) |
 | Configure advanced server options (CORS, trusted proxy CIDRs, WebAuthn)? [y/N] | Press **Enter** (use default) |
-| Seed storage backend: | Press **Enter** (default: Config file) |
-| Enable hardened configuration? (encrypts the fjall store...) y/N | Press **Enter** (use default) |
+| Seed storage backend: | Choose **Encrypted file (passphrase, systemd-creds or TPM key)** |
+| Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
+| Passphrase file (readable by the VTA user only; never put the passphrase in config): | The full path of the passphrase file you created above, e.g. `/root/vta/seed.passphrase` |
+| Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
 
 **DIDComm Messaging:**
 
@@ -304,7 +309,7 @@ Press **Enter** to continue.
 | Configure transport security: | Choose **No SSL (use TLS-terminating proxy)** (default) |
 | Configure authentication tokens: | Choose **Generate a fresh JWT signing key (recommended)** (default) |
 | Network access posture: | Choose **Open network (default)**. The cursor may start on **Closed network**, so move up to it before pressing Enter |
-| CORS policy: | Choose **Allow any origin** |
+| CORS policy: | Choose **Allow any origin (\*)**. The cursor starts on **Deny all cross-origin (default)**, so move down one to it before pressing Enter |
 
 **Database:**
 
@@ -582,6 +587,8 @@ Give the mediator about ten seconds to start, then start the VTA:
 cd ~/vta
 nohup vta > log.txt 2>&1 &
 ```
+
+The VTA's log warns `[hcp] client_operator is not set`. It only affects how HCP grants name the client operator, which this walkthrough doesn't use, so it is harmless here.
 
 Register the DID Hosting Daemon with the VTA:
 
@@ -933,6 +940,8 @@ cd ~/vtc
 nohup vtc > log.txt 2>&1 &
 ```
 
+The VTC's log shows a `SECURITY:` warning that its at-rest storage key is derived from a key bundle held in cleartext. That is expected with the **Config file** seed storage you chose; the VTC logs it on every start. On this throwaway box you can ignore it.
+
 Open the **Install URL** in a browser. The page is titled **Claim administrator access**. Enter the **Claim code** and press **Continue**.
 
 You are then prompted to save a passkey, so go ahead and save it. The page shows **Admin set up ✅** with your new administrator DID, which is your passkey's own `did:key`.
@@ -1002,6 +1011,8 @@ vtc --config config.toml admin invite --ttl 3600
 ```bash
 nohup vtc > log.txt 2>&1 &
 ```
+
+The log shows the same expected `SECURITY:` warning about the cleartext key bundle as on the first start.
 
 Then open the new install URL, enter the new claim code, and save a passkey as before. The daemon writes the new administrator's ACL entry when the claim completes, so nothing else needs repairing. The install page may still say the URL expires after 15 minutes; `--ttl` is what applies.
 

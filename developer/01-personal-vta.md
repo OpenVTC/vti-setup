@@ -135,8 +135,11 @@ Create a directory for the personal VTA and run the setup wizard:
 cd ~
 mkdir vta
 cd ~/vta
+(umask 077 && openssl rand -hex 32 > seed.passphrase)
 vta setup
 ```
+
+The `openssl` line creates `seed.passphrase`, readable by your user only (mode `0600`). The VTA encrypts its seed with this passphrase, and setup needs the file to exist before it asks for it. `realpath seed.passphrase` prints the full path you'll enter below.
 
 When prompted, use the values below. Replace the host placeholders (see Prerequisites) with your real domains.
 
@@ -153,10 +156,12 @@ When prompted, use the values below. Replace the host placeholders (see Prerequi
 | Audit-log retention (days) [28]: | Press **Enter** (use default) |
 | Data directory [data/vta]: | Press **Enter** (use default) |
 | Configure advanced server options (CORS, trusted proxy CIDRs, WebAuthn)? [y/N] | Press **Enter** (use default) |
-| Seed storage backend: | Press **Enter** (default: Config file) |
-| Enable hardened configuration? (encrypts the fjall store...) y/N | Press **Enter** (use default) |
+| Seed storage backend: | Choose **Encrypted file (passphrase, systemd-creds or TPM key)** |
+| Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
+| Passphrase file (readable by the VTA user only; never put the passphrase in config): | The full path of the passphrase file you created above, e.g. `/home/you/vta/seed.passphrase` |
+| Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
 
-**Seed storage backend:** the default, **Config file (hex-encoded seed in config.toml)**, is first in the list. The other choices are **Encrypted file (passphrase, systemd-creds or TPM key)** and **Plaintext file (NOT recommended)**.
+**Seed storage backend:** don't take the list's first entry. Setup refuses the **Config file** and **Plaintext file** choices because they keep the seed in cleartext, but only after every question has been answered. **OS keyring** needs a desktop session, which an SSH login doesn't have.
 
 **DIDComm Messaging:**
 

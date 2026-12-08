@@ -98,7 +98,7 @@ Section 1/4
 
 #### 2.1 Get Started
 
-The first page offers two panels side by side: **New profile setup** and **Recover from backup**.
+The first page offers three panels side by side: **New profile setup**, **Quick start** and **Recover from backup**. **Quick start** runs a VTA inside OpenVTC itself; this guide uses the Personal VTA you set up in [01 — Personal VTA](01-personal-vta.md), so don't choose it.
 
 | Page | Action |
 | --- | --- |
@@ -139,7 +139,7 @@ Wait for PNM to print `Admin ACL entry created`, then switch back to the TUI and
 
 **Connect to the VTA.** The wizard now works on its own, ticking off each check as it goes: the ephemeral `did:key` authenticates to the VTA, the VTA mints a long-term admin DID for OpenVTC and rotates the ephemeral key out, and the wizard opens a TSP or DIDComm session against the VTA — whichever the VTA advertises in its DID document. When it reports `Bootstrap complete — admin key rotated, ephemeral setup DID retired.`, press **Enter**. If it fails, **R** retries and **B** goes back to the PNM page, which then shows a banner naming the cause and the F-key command that fixes it.
 
-**This Trust Context is already in use.** On VTI-Fig, a first-time setup stops here too. The page reports `Contains 1 persona` and lists a `did:key`: that is the long-term admin DID the VTA has just minted for OpenVTC, not an earlier account. Press **C** to continue. (This is an OpenVTC bug, [openvtc#632](https://github.com/OpenVTC/openvtc/issues/632). It is fixed on `main`, so an OpenVTC newer than 0.9.0 skips this page on a first-time setup and goes straight to **Set up hardware token**.) The page is meant for a context that really does hold an OpenVTC account, for example from an earlier setup; then press **R** to recover that account or **B** to go back and use a different context, which leaves the existing one untouched. **C** adds a second account to it.
+**This Trust Context is already in use.** OpenVTC 0.9.0 also stopped here on a first-time setup, listing the `did:key` the VTA had just minted for OpenVTC as `Contains 1 persona` ([openvtc#632](https://github.com/OpenVTC/openvtc/issues/632)); press **C** to continue if you see that. Current builds skip it and go straight to **Set up hardware token**. The page is meant for a context that really does hold an OpenVTC account, for example from an earlier setup; then press **R** to recover that account or **B** to go back and use a different context, which leaves the existing one untouched. **C** adds a second account to it.
 
 #### 2.3 Profile Security
 
@@ -150,7 +150,7 @@ If your `openvtc` build includes hardware-token support (the pre-built download 
 | Page | Action |
 | --- | --- |
 | Set up unlock code | Press **Enter** to accept **Yes, require unlock code (recommended)** |
-| Enter unlock code | Type your unlock code (2a), at least 8 characters, press **Tab**, type it again under **Confirm unlock code:**, then press **Enter** |
+| Enter unlock code | Type your unlock code (2a), at least 12 characters and not a common password or repeated pattern, press **Tab**, type it again under **Confirm unlock code:**, then press **Enter** |
 
 Use **Tab** to move to the confirm field: **Enter** submits the page, so pressing it after the first field reports `Unlock codes do not match.` **Esc** goes back a page.
 

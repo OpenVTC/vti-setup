@@ -244,7 +244,7 @@ On the OpenVTC side, open the **My Identity** panel. Your persona is listed on t
 ↑/↓: select · n: new persona · g: agent names · Tab/→: next tab · Shift+Tab/←: previous tab · Esc: back
 ```
 
-Read that carefully: `known to 1 community` says the persona is bound to a community, **not** that the community accepted you. Acceptance is what the credentials prove: on approval the VTC issues your persona a **VMC** (membership) and an initial role **VAC**, and both land on the **Membership** tab of **My Credentials**, labeled **Membership** and **Role: member**, next to an **Acknowledgement**. The checks that should pass are:
+Read that carefully: `known to 1 community` says the persona is bound to a community, **not** that the community accepted you. Acceptance is what the credentials prove: on approval the VTC issues your persona a **VMC** (membership) and an initial role **VAC**, and both land on the **Membership** tab of **My Credentials**, labeled **Membership** and **Role: member**, next to an **Acknowledgement**. If the community also signs with a post-quantum key, each of these credentials shows a **PQC-SIGNED** badge: it carries an ML-DSA signature beside the classical one. The checks that should pass are:
 
 - Your persona resolves via the community's DID host.
 - **My Credentials** lists a Membership and a Role credential, both issued by the community.
