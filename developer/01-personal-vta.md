@@ -7,7 +7,7 @@
 
 | Release | VTA | PNM | Mediator | DID Hosting |
 | --- | --- | --- | --- | --- |
-| VTI-Fig | 0.87.2 | 0.66.2 | 0.56.0 | 0.12.0 |
+| `main`, 2026-12-09 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 |
 
 **Path B was verified by an automated run** on a fresh Ubuntu 26.04 server: every wizard was driven through tmux and its screens compared with this page. Not tested on macOS, Windows/WSL, or with a hardware security key. **Path A is not part of the automated runs**, because VTA Farm's sign-up needs an email address. Its PNM step below matches the VTI-Fig `pnm`, but its VTA Farm screens past the sign-up form are from an earlier release. See [Versions](../README.md#versions).
 
@@ -135,11 +135,8 @@ Create a directory for the personal VTA and run the setup wizard:
 cd ~
 mkdir vta
 cd ~/vta
-(umask 077 && openssl rand -hex 32 > seed.passphrase)
 vta setup
 ```
-
-The `openssl` line creates `seed.passphrase`, readable by your user only (mode `0600`). The VTA encrypts its seed with this passphrase, and setup needs the file to exist before it asks for it. `realpath seed.passphrase` prints the full path you'll enter below.
 
 When prompted, use the values below. Replace the host placeholders (see Prerequisites) with your real domains.
 
@@ -156,12 +153,13 @@ When prompted, use the values below. Replace the host placeholders (see Prerequi
 | Audit-log retention (days) [28]: | Press **Enter** (use default) |
 | Data directory [data/vta]: | Press **Enter** (use default) |
 | Configure advanced server options (CORS, trusted proxy CIDRs, WebAuthn)? [y/N] | Press **Enter** (use default) |
-| Seed storage backend: | Choose **Encrypted file (passphrase, systemd-creds or TPM key)** |
+| Seed storage backend: | On a server, nothing to choose: the wizard picks **Encrypted file (passphrase, systemd-creds or TPM key)** itself (see below) |
 | Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
-| Passphrase file (readable by the VTA user only; never put the passphrase in config): | The full path of the passphrase file you created above, e.g. `/home/you/vta/seed.passphrase` |
+| Passphrase file (readable by the VTA user only; never put the passphrase in config) [`~/vta/seed.passphrase`, as a full path]: | Press **Enter** (use default) |
+| … does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
 | Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
 
-**Seed storage backend:** don't take the list's first entry. Setup refuses the **Config file** and **Plaintext file** choices because they keep the seed in cleartext, but only after every question has been answered. **OS keyring** needs a desktop session, which an SSH login doesn't have.
+**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear: the wizard says so, and does not offer **Config file** or **Plaintext file**. On a server with no TPM and no desktop keyring that leaves **Encrypted file**, which it selects without asking. (Where it does show a list, choose **Encrypted file** to follow this page.) It then creates `seed.passphrase` next to `config.toml` with a random passphrase, readable by your user only, and encrypts the seed with it. The VTA reads the passphrase file every time it starts. Keep a copy of it with `config.toml`: without it the seed cannot be decrypted, though the mnemonic (1a) still recovers it.
 
 **DIDComm Messaging:**
 
@@ -282,12 +280,12 @@ When prompted:
 | Name for this VTA: | Enter a name for this VTA |
 | VTA DID (leave blank to finish setup later): | Paste the **Personal VTA DID** from 1b |
 
-PNM first generates a temporary admin identity and prints it, with a **Next steps** list, before it asks for the name. After you paste the VTA DID, it stores the session, prints the `Temp DID:`, and checks whether the VTA accepts it yet. The VTA isn't running, so expect an error like this, followed by the command to run:
+PNM first generates a temporary admin identity and prints it, with a **Next steps** list, before it asks for the name. After you paste the VTA DID, it stores the session, prints the `Temp DID:`, and checks whether the VTA accepts it yet. The VTA isn't running, so PNM can't check, and says so, followed by the command to run:
 
 ```text
-Could not reach did:webvh:... to check whether it accepts did:key:z6Mk...: tsp transport error:
- TSP relationship failed: ... status(403) ... "Message not accepted for delivery" ...
-If the VTA has not granted this identity admin access yet, ask your VTA admin to run:
+did:webvh:... is not reachable through its mediator yet, so whether it accepts did:key:z6Mk...
+could not be checked. This is expected while the stack is still being set up: the VTA has not started, or has not yet connected to its mediator.
+Nothing more is needed from this setup. To grant this identity admin access, ask your VTA admin to run:
 
   vta import-did --did did:key:z6Mk... --role admin
 ```

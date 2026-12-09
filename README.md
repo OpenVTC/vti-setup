@@ -30,11 +30,11 @@ You run the VTI services so the other two can do their jobs. Provision the host,
 
 ## Versions
 
-The guides track coordinated VTI releases, not nightly builds. They are currently verified on **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
+The guides track coordinated VTI releases, not nightly builds. The last release is **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Ahead of the next release, the walkthrough and developer guides are verified on the `main` builds of 2026-12-09, which [Server Setup](sysop/explore/01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on) shows how to install. Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
 
 Nightly builds are still published, and [Server Setup](sysop/explore/01-server-setup.md#step-5-install-service-binaries) shows how to install them. They can be ahead of the guides, and they are only kept for a week or two, so a run on them can't be reproduced later. The guides are updated once per release, when every page is re-run on the release's builds.
 
-Two parts are not on VTI-Fig:
+Two parts are not on those builds:
 
 - [Explore 03](sysop/explore/03-verifiable-git-infrastructure.md) was a one-off run on the **2026-10-22 nightly**. It needs a GitHub organization owner, so it isn't re-run with each release.
 - The VTA Farm path of [developer 01](developer/01-personal-vta.md) needs an email sign-up, so the automated runs skip it. Its page says which parts are older.

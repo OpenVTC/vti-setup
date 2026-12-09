@@ -7,7 +7,7 @@
 
 | Release | OpenVTC | VTA | PNM | Mediator | DID Hosting | VTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| VTI-Fig | 0.9.0 | 0.87.2 | 0.66.2 | 0.56.0 | 0.12.0 | 0.35.2 |
+| `main`, 2026-12-09 | 0.10.0 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.47.0 |
 
 **Verified by an automated run** on a fresh Ubuntu 26.04 server, joining the community from the [explore walkthrough](../sysop/explore/02-walkthrough.md): OpenVTC was driven through tmux, and the admin's side in the VTC console through headless Chromium with a virtual passkey. Not tested on macOS, Windows/WSL, or with a hardware security key. See [Versions](../README.md#versions).
 
@@ -167,7 +167,7 @@ A persona from Step 3 already has its own sub-context (`openvtc/alice`), so the 
 
 A community that vets its members, or asks applicants to tell it about themselves, adds a page here first. It sets out what the community requires or asks, and what would be sent, before anything leaves. An open-request community shows neither.
 
-Every join then stops on **Review and send**. Nothing has been sent yet. The page lists what the community will receive: your identity, invitation and vetting, and how it decides (`with no invitation or vetting, the request goes to its moderators to decide`). It also says what the community's member directory would show about you. At the bottom is one checkbox:
+Every join then stops on **Review and send**. Nothing has been sent yet. The page lists what the community will receive: your identity, invitation and vetting, what your face sends (`nothing` on this path), and how it decides (`with no invitation or vetting, the request goes to its moderators to decide`). It also says what the community's member directory would show about you. At the bottom is one checkbox:
 
 ```text
     [ ] Publish my membership in this community's trust registry

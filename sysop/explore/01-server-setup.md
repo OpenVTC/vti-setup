@@ -126,9 +126,46 @@ Saves 15–40 minutes of build time depending on your hardware.
 
 > **Not integrity-checked.** `download.firstperson.dev` does not publish checksums or signatures yet, so nothing below verifies these binaries beyond HTTPS. That is acceptable only on a throwaway explore host: do not copy them to a machine that holds real keys.
 
-#### Latest release: VTI-Fig (what the walkthrough was verified on)
+#### Main builds (what this version of the guides was verified on)
 
-The `latest/` downloads track the newest named release. Today that is `VTI-Fig`, which is what the [walkthrough](02-walkthrough.md) was verified on.
+Builds from each project's `main` branch. This version of the guides was last verified on the `main/` builds of 2026-12-09; the **Verified with** table on each page names them. They change whenever a project merges to `main`, and their version numbers are not always bumped, so a later download can differ from what the guides show.
+
+```bash
+curl -O https://download.firstperson.dev/vta/main/vta
+chmod +x vta && mv vta /usr/local/bin/
+
+curl -O https://download.firstperson.dev/vtc/main/vtc
+chmod +x vtc && mv vtc /usr/local/bin/
+
+# pnm-server: the server build of PNM — secrets live in plaintext config
+# rather than an OS keyring, which a headless host has no access to.
+# Do not "correct" this back to the pnm/ path.
+curl -O https://download.firstperson.dev/pnm-server/main/pnm
+chmod +x pnm && mv pnm /usr/local/bin/
+
+# cnm-server: the same server build of CNM, the community administrator's
+# tool, used from this box in Explore 03. Same rule: not the cnm/ path.
+curl -O https://download.firstperson.dev/cnm-server/main/cnm
+chmod +x cnm && mv cnm /usr/local/bin/
+
+curl -O https://download.firstperson.dev/mediator/main/mediator
+chmod +x mediator && mv mediator /usr/local/bin/
+
+curl -O https://download.firstperson.dev/mediator/main/mediator-setup
+chmod +x mediator-setup && mv mediator-setup /usr/local/bin/
+
+curl -O https://download.firstperson.dev/did-hosting-daemon/main/did-hosting-daemon
+chmod +x did-hosting-daemon && mv did-hosting-daemon /usr/local/bin/
+
+# trust-registry: built with the VTA, TSP and fjall features the walkthrough
+# needs (see Option B for the exact feature list).
+curl -O https://download.firstperson.dev/trust-registry/main/trust-registry
+chmod +x trust-registry && mv trust-registry /usr/local/bin/
+```
+
+#### Latest release: VTI-Fig
+
+The `latest/` downloads track the newest named release. Today that is `VTI-Fig`. The guides were verified on it before the `main` builds above changed the VTA's seed storage, so its prompts differ from the walkthrough in places.
 
 ```bash
 curl -O https://download.firstperson.dev/vta/latest/vta
@@ -202,7 +239,7 @@ chmod +x trust-registry && mv trust-registry /usr/local/bin/
 
 The setup script installed Rust and the C/C++ build toolchain, so you can also build the binaries yourself. The DID Hosting UI build also needs Node.js, which that step installs.
 
-The checkouts below use the `VTI-Fig` tag, which every repository here carries, so the source matches what the [walkthrough](02-walkthrough.md) was verified on. Check out `nightly` instead for the nightly branch.
+The checkouts below use the `VTI-Fig` tag, which every repository here carries. To match the `main` builds this version of the guides was verified on, check out `main` instead; check out `nightly` for the nightly branch.
 
 #### VTA, CNM, and PNM
 

@@ -11,9 +11,9 @@ Stand up the full VTI stack — VTA, Mediator, DID Hosting Daemon, Trust Registr
 
 | Release | VTA | PNM | Mediator | DID Hosting | Trust Registry | VTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| VTI-Fig | 0.87.2 | 0.66.2 | 0.56.0 | 0.12.0 | 0.32.0 | 0.35.2 |
+| `main`, 2026-12-09 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.33.0 | 0.47.0 |
 
-**Verified by an automated run.** These are the `VTI-Fig` builds that the `latest/` downloads in [Server Setup, Step 5](01-server-setup.md#step-5-install-service-binaries) serve. The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
+**Verified by an automated run.** These are the `main/` builds of 2026-12-09 from [Server Setup, Step 5](01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on). The Mediator and Trust Registry builds print no version; theirs are the versions of the source they were built from. The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
 
 ## Prerequisites
 
@@ -45,11 +45,8 @@ Create a directory for the VTA and run the setup wizard:
 cd ~
 mkdir vta
 cd ~/vta
-(umask 077 && openssl rand -hex 32 > seed.passphrase)
 vta setup
 ```
-
-The `openssl` line creates `seed.passphrase`, readable by your user only (mode `0600`). The VTA encrypts its seed with this passphrase, and setup needs the file to exist before it asks for it. `realpath seed.passphrase` prints the full path you'll enter below.
 
 When prompted, use the values below. Replace `yourdomain.com` with your actual domain.
 
@@ -66,10 +63,13 @@ When prompted, use the values below. Replace `yourdomain.com` with your actual d
 | Audit-log retention (days) [28]: | Press **Enter** (use default) |
 | Data directory [data/vta]: | Press **Enter** (use default) |
 | Configure advanced server options (CORS, trusted proxy CIDRs, WebAuthn)? [y/N] | Press **Enter** (use default) |
-| Seed storage backend: | Choose **Encrypted file (passphrase, systemd-creds or TPM key)** |
+| Seed storage backend: | Nothing to choose: the wizard picks **Encrypted file (passphrase, systemd-creds or TPM key)** itself (see below) |
 | Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
-| Passphrase file (readable by the VTA user only; never put the passphrase in config): | The full path of the passphrase file you created above, e.g. `/root/vta/seed.passphrase` |
+| Passphrase file (readable by the VTA user only; never put the passphrase in config) [/root/vta/seed.passphrase]: | Press **Enter** (use default) |
+| /root/vta/seed.passphrase does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
 | Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
+
+**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear. The wizard says so, and on a server with no TPM and no desktop keyring it leaves one backend, **Encrypted file**, which it selects without asking. It then creates `/root/vta/seed.passphrase` with a random passphrase, readable by root only, and encrypts the seed with it into `data/vta/seed.enc`. The VTA reads the passphrase file every time it starts. Keep a copy of it with `config.toml`: without it the seed cannot be decrypted, though the mnemonic (1a) still recovers it.
 
 **DIDComm Messaging:**
 
@@ -636,14 +636,17 @@ Bootstrap request written to tr-request.json
 
   Bundle-Id:  <id>
   Client DID: did:key:z6Mk...
-  Seed saved: /root/.config/pnm/bootstrap-secrets/<id>.key
+  Seed saved: /root/.config/pnm/bootstrap-secrets/<id>.v2.key
+  Suite:      version 2 (X-Wing, post-quantum)
 
-Hand the request to the producer. They will return an armored bundle.
+Hand the request file itself to the producer (it carries the post-quantum key;
+the Client DID and Bundle-Id alone are not enough).
+They will return an armored bundle.
 Verify the SHA-256 digest they print to you out-of-band, then run:
   pnm bootstrap open --bundle <file> --expect-digest <hex>
 ```
 
-Nothing needs saving from this output. The request file holds only a public key and a nonce. The seed file is what opens the bundle in a moment, and it is single-use.
+Nothing needs saving from this output. The request file holds only public keys and a nonce; `version 2` means the bundle will be sealed with a post-quantum key as well as a classical one. The seed file is what opens the bundle in a moment, and it is single-use.
 
 **Provision the context and the registry DID:**
 
@@ -1034,7 +1037,7 @@ pnm bootstrap request --out tr-request.json --label trust-registry
 pnm contexts reprovision --id trust-registry --recipient tr-request.json > tr-sealed.txt
 ```
 
-Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
+`pnm contexts reprovision` asks `Select an admin credential key for context 'trust-registry'`. Press **Enter** to take the default, **Create a new admin key**. Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
 
 ### Trust Registry exits asking for `PROFILE_CONFIG`
 

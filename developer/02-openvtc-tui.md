@@ -7,7 +7,7 @@
 
 | Release | OpenVTC | VTA | PNM | Mediator | DID Hosting |
 | --- | --- | --- | --- | --- | --- |
-| VTI-Fig | 0.9.0 | 0.87.2 | 0.66.2 | 0.56.0 | 0.12.0 |
+| `main`, 2026-12-09 | 0.10.0 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 |
 
 **Verified by an automated run** on a fresh Ubuntu 26.04 server, against a Personal VTA set up with [Path B of 01](01-personal-vta.md#path-b--vta-the-hard-way-self-hosted): the wizard was driven through tmux and its screens compared with this page. Secrets were kept with `OPENVTC_SECURE_STORE=file`, as on a headless machine. Not tested on macOS, Windows/WSL, with a desktop OS keyring, or with a hardware security key. See [Versions](../README.md#versions).
 
@@ -33,12 +33,14 @@ The following values will be collected during setup. Save each one as prompted.
 
 #### Option A: Download pre-built binary (recommended)
 
-Saves the Rust toolchain install and ~2–5 minutes of build time. On Linux (x86-64):
+Saves the Rust toolchain install and ~2–5 minutes of build time. On Linux (x86-64), the `main` build this page was verified on:
 
 ```bash
-curl -O https://download.firstperson.dev/openvtc/latest/openvtc
+curl -O https://download.firstperson.dev/openvtc/main/openvtc
 chmod +x openvtc && sudo mv openvtc /usr/local/bin/
 ```
+
+The `latest/` path in place of `main/` serves the VTI-Fig release, OpenVTC 0.9.0, whose screens differ from this page in places.
 
 The Linux build includes hardware-token support, so it needs the PC/SC library even if you have no token. Without it, `openvtc` stops with `error while loading shared libraries: libpcsclite.so.1`. On Debian or Ubuntu:
 
@@ -50,18 +52,18 @@ A [macOS build](https://download.firstperson.dev/releases/latest/macOS/openvtc) 
 
 #### Option B: Build from source
 
-Requires a Rust toolchain (1.95.0 or newer). Build from the `VTI-Fig` tag, which is the release in the table above:
+Requires a Rust toolchain (1.95.0 or newer). Build from the `main` branch, which is what the table above was verified on (check out the `VTI-Fig` tag instead for the release):
 
 ```bash
 git clone https://github.com/OpenVTC/openvtc.git
 cd openvtc
-git checkout VTI-Fig
+git checkout main
 cargo install --path openvtc --locked --no-default-features
 ```
 
 If you have a hardware token (OpenPGP card / YubiKey) and the PC/SC libraries available on the host, leave out `--no-default-features` to enable hardware-token support.
 
-OpenVTC is also on crates.io (`cargo install openvtc --version 0.9.0 --locked --no-default-features`), but the crates.io 0.9.0 was published before the release's last fix. Built that way, OpenVTC's activity log shows a harmless `device registration failed: VTA contract mismatch` warning ([openvtc#636](https://github.com/OpenVTC/openvtc/issues/636)).
+The VTI-Fig release is also on crates.io (`cargo install openvtc --version 0.9.0 --locked --no-default-features`), but the crates.io 0.9.0 was published before the release's last fix. Built that way, OpenVTC's activity log shows a harmless `device registration failed: VTA contract mismatch` warning ([openvtc#636](https://github.com/OpenVTC/openvtc/issues/636)).
 
 The binary lands in `~/.cargo/bin/`.
 
@@ -71,7 +73,7 @@ The binary lands in `~/.cargo/bin/`.
 openvtc --version
 ```
 
-It prints `openvtc 0.9.0`.
+It prints `openvtc 0.10.0` (`openvtc 0.9.0` for the VTI-Fig release).
 
 ### Step 2: Run the setup wizard
 
