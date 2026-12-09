@@ -69,7 +69,7 @@ When prompted, use the values below. Replace `yourdomain.com` with your actual d
 | /root/vta/seed.passphrase does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
 | Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
 
-**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear. The wizard says so, and on a server with no TPM and no desktop keyring it leaves one backend, **Encrypted file**, which it selects without asking. It then creates `/root/vta/seed.passphrase` with a random passphrase, readable by root only, and encrypts the seed with it into `data/vta/seed.enc`. The VTA reads the passphrase file every time it starts. Keep a copy of it with `config.toml`: without it the seed cannot be decrypted, though the mnemonic (1a) still recovers it.
+**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear. The wizard says so, and on a server with no TPM and no desktop keyring it leaves one backend, **Encrypted file**, which it selects without asking. It then creates `/root/vta/seed.passphrase` with a random passphrase, readable by root only, and encrypts the seed with it into `data/vta/seed.enc`. The VTA reads the passphrase file every time it starts. Back up `seed.passphrase` along with `config.toml`: it holds the seed's encryption key, so without it the seed cannot be decrypted (the mnemonic (1a) still recovers it).
 
 **DIDComm Messaging:**
 
@@ -1037,7 +1037,7 @@ pnm bootstrap request --out tr-request.json --label trust-registry
 pnm contexts reprovision --id trust-registry --recipient tr-request.json > tr-sealed.txt
 ```
 
-`pnm contexts reprovision` asks `Select an admin credential key for context 'trust-registry'`. Press **Enter** to take the default, **Create a new admin key**. Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
+`pnm contexts reprovision` asks `Select an admin credential key for context 'trust-registry'`, lists the context's keys, and ends with **Create a new admin key**, which is the default (`Choice [N]:` shows its number). Press **Enter** to create a new key; don't pick one of the listed keys. Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
 
 ### Trust Registry exits asking for `PROFILE_CONFIG`
 

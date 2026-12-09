@@ -159,7 +159,7 @@ When prompted, use the values below. Replace the host placeholders (see Prerequi
 | … does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
 | Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
 
-**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear: the wizard says so, and does not offer **Config file** or **Plaintext file**. On a server with no TPM and no desktop keyring that leaves **Encrypted file**, which it selects without asking. (Where it does show a list, choose **Encrypted file** to follow this page.) It then creates `seed.passphrase` next to `config.toml` with a random passphrase, readable by your user only, and encrypts the seed with it. The VTA reads the passphrase file every time it starts. Keep a copy of it with `config.toml`: without it the seed cannot be decrypted, though the mnemonic (1a) still recovers it.
+**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear: the wizard says so, and does not offer **Config file** or **Plaintext file**. On a server with no TPM and no desktop keyring that leaves **Encrypted file**, which it selects without asking. (Where it does show a list, choose **Encrypted file** to follow this page.) It then creates `seed.passphrase` next to `config.toml` with a random passphrase, readable by your user only, and encrypts the seed with it. The VTA reads the passphrase file every time it starts. Back up `seed.passphrase` along with `config.toml`: it holds the seed's encryption key, so without it the seed cannot be decrypted (the mnemonic (1a) still recovers it).
 
 **DIDComm Messaging:**
 
@@ -250,7 +250,7 @@ Technical considerations:
 - **Serve as plain text.** Set `Content-Type` to `text/plain` or `application/jsonl`; the file is line-delimited JSON. Hosts that auto-detect MIME from extension are usually fine.
 - **CORS may matter.** If a browser-based resolver (e.g. a wallet UI) ever needs to fetch the log, set `Access-Control-Allow-Origin: *` on the response.
 - **Republish on every change.** Each key rotation or document update appends a new line to `VTA-did.jsonl`. Re-upload the **entire** file each time — never truncate, never reorder, and never edit prior entries, since the log is hash-chained and resolvers will reject a tampered history.
-- **Only the DID log is public.** Do **not** host your `config.toml`, the mnemonic (1a), or anything from `data/vta/`. The log file alone is meant to be world-readable.
+- **Only the DID log is public.** Do **not** host your `config.toml`, `seed.passphrase`, the mnemonic (1a), or anything from `data/vta/`. The log file alone is meant to be world-readable.
 
 Once the file is reachable, sanity-check it from another machine:
 
@@ -280,15 +280,28 @@ When prompted:
 | Name for this VTA: | Enter a name for this VTA |
 | VTA DID (leave blank to finish setup later): | Paste the **Personal VTA DID** from 1b |
 
-PNM first generates a temporary admin identity and prints it, with a **Next steps** list, before it asks for the name. After you paste the VTA DID, it stores the session, prints the `Temp DID:`, and checks whether the VTA accepts it yet. The VTA isn't running, so PNM can't check, and says so, followed by the command to run:
+PNM first generates a temporary admin identity and prints it, with a **Next steps** list, before it asks for the name. After you paste the VTA DID, it stores the session, prints the `Temp DID:`, and checks whether the VTA accepts it yet. The VTA isn't running yet (you start it at the end of this step), so its mediator refuses to deliver to it and PNM says so, followed by the command to run:
 
 ```text
-did:webvh:... is not reachable through its mediator yet, so whether it accepts did:key:z6Mk...
-could not be checked. This is expected while the stack is still being set up: the VTA has not started, or has not yet connected to its mediator.
+did:webvh:... is not reachable through its mediator yet, so whether it accepts did:key:z6Mk... could not be checked. This is expected while the stack is still being set up: the VTA has not started, or has not yet connected to its mediator.
 Nothing more is needed from this setup. To grant this identity admin access, ask your VTA admin to run:
 
   vta import-did --did did:key:z6Mk... --role admin
+
+Once the VTA is running and connected to its mediator, run any PNM command (e.g. `pnm health`): PNM rotates to a fresh long-lived did:key on first connect and drops the temp DID from the ACL. If `pnm health` still cannot reach did:webvh:..., check the VTA's and the mediator's logs.
 ```
+
+If your VTA is already running, PNM reaches it, and the VTA turns the temporary identity away because it hasn't been imported yet. PNM then prints this instead, with the same command:
+
+```text
+did:webvh:... does not accept did:key:z6Mk... yet. Ask your VTA admin to grant it admin access:
+
+  vta import-did --did did:key:z6Mk... --role admin
+
+Once the grant is in place, run any PNM command (e.g. `pnm health`). PNM will rotate to a fresh long-lived did:key on first connect and drop the temp DID from the ACL.
+```
+
+Either way, nothing is wrong.
 
 Run that command in the `~/vta` directory on the machine where you installed the VTA:
 
