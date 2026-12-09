@@ -253,7 +253,7 @@ git checkout VTI-Fig
 
 ```bash
 cargo install --path vta-service --no-default-features --features "setup,didcomm,rest,cli-synthesis"
-cargo install --path vtc-service --no-default-features --features "setup,config-secret,website,admin-ui"
+cargo install --path vtc-service --no-default-features --features "setup,website,admin-ui"
 cargo install --path pnm-cli --no-default-features --features "config-session,tsp"
 cargo install --path cnm-cli --no-default-features --features "config-session"
 ```

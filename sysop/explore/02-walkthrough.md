@@ -833,9 +833,17 @@ Then switch back to the terminal running the wizard:
 | Where should the VTC DID be published?: | Press **Enter** (use default: did-hosting-daemon) |
 | did:webvh path (blank → server-assigned) []: | `vtc` |
 
-**Seed storage backend:**
+**Secret storage:**
 
-- Choose: **Config file (hex-encoded seed in config.toml)**
+| Prompt | Action |
+| --- | --- |
+| Secret storage backend: | Nothing to choose: the wizard picks **Encrypted file (passphrase, systemd-creds or TPM key)** itself (see below) |
+| Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
+| Passphrase file (readable by the VTC user only; never put the passphrase in config) [/root/vtc/seed.passphrase]: | Press **Enter** (use default) |
+| /root/vtc/seed.passphrase does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
+| Encrypted file path (empty for `<data_dir>`/secret.enc): | Press **Enter** (use default) |
+
+The VTC encrypts its store under a key derived from its key bundle, so the wizard does not offer to keep the bundle in the clear (in `config.toml` or a plaintext file) and says so. On a server with no desktop keyring that leaves one backend, **Encrypted file**, which it selects without asking. (Where it does show a list, press **Enter**: **Encrypted file** is the default on Linux.) On a host with no TPM, the key source defaults to **Passphrase in a file**, and the wizard then creates `/root/vtc/seed.passphrase` with a random passphrase, readable by root only, and encrypts the key bundle with it into `data/secret.enc`. The VTC reads the passphrase file every time it starts. Back up the VTC's `seed.passphrase` along with its `config.toml`: without it the key bundle cannot be decrypted (an encrypted VTC backup still restores it).
 
 The wizard then displays:
 
@@ -943,8 +951,6 @@ cd ~/vtc
 nohup vtc > log.txt 2>&1 &
 ```
 
-The VTC's log shows a `SECURITY:` warning that its at-rest storage key is derived from a key bundle held in cleartext. That is expected with the **Config file** seed storage you chose; the VTC logs it on every start. On this throwaway box you can ignore it.
-
 Open the **Install URL** in a browser. The page is titled **Claim administrator access**. Enter the **Claim code** and press **Continue**.
 
 You are then prompted to save a passkey, so go ahead and save it. The page shows **Admin set up ✅** with your new administrator DID, which is your passkey's own `did:key`.
@@ -1014,8 +1020,6 @@ vtc --config config.toml admin invite --ttl 3600
 ```bash
 nohup vtc > log.txt 2>&1 &
 ```
-
-The log shows the same expected `SECURITY:` warning about the cleartext key bundle as on the first start.
 
 Then open the new install URL, enter the new claim code, and save a passkey as before. The daemon writes the new administrator's ACL entry when the claim completes, so nothing else needs repairing. The install page may still say the URL expires after 15 minutes; `--ttl` is what applies.
 
