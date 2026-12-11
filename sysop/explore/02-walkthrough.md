@@ -227,7 +227,8 @@ vta contexts reprovision --id mediator --recipient bootstrap-request.json --out 
 The command outputs the bundle details:
 
 ```text
-Minted fresh admin key 'm/26'/2'/1'/3'' in context 'mediator'
+The recipient's request does not declare that it can take up an admin grant (an older pnm, an inline did:key, or a consumer that installs a credential file), so an admin key is minted here and sealed into the bundle. Pass --grant to require the grant instead.
+Minted a new admin key locally: did:key:z6Mk...
 Created ACL entry for did:key:z6Mk... in context 'mediator'
 
 ╔══════════════════════════════════════════════════════════════╗
@@ -252,6 +253,8 @@ Communicate the digest to the recipient out-of-band so they can run:
 > **⚠️ SAVE THIS** (3a)
 >
 > Save the **SHA-256 digest** — you will paste it in the Mediator session for OOB verification. Ignore the `pnm bootstrap open` command printed under it: the mediator wizard checks the digest itself.
+
+The first line is expected: the mediator wizard installs the admin credential from the bundle, so its request does not ask for the no-key admin grant a `pnm` recipient gets, and the VTA mints an admin key into the bundle. If you run the reprovision again for `mediator`, it lists the admin entries earlier reprovisions created and asks `Revoke them once the new bundle is handed out? [Y/n]`; press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.
 
 Move the bundle to the mediator directory:
 
@@ -648,6 +651,10 @@ Verify the SHA-256 digest they print to you out-of-band, then run:
 
 Nothing needs saving from this output. The request file holds only public keys and a nonce; `version 2` means the bundle will be sealed with a post-quantum key as well as a classical one. The seed file is what opens the bundle in a moment, and it is single-use.
 
+The request also declares, signed by its key, that this `pnm` can take up a no-key context admin grant. `pnm contexts provision` below does not use that; only a reprovision does (see [Trust Registry context already exists](#trust-registry-context-already-exists)).
+
+> **VTA from a Fig release?** A `pnm` or `vta` older than the admin-grant change, which includes every Fig release, refuses a request carrying that declaration with ``unknown field `accepts` ``. Make the request with `pnm bootstrap request --no-admin-grant --out tr-request.json --label trust-registry` instead; nothing else in this step changes.
+
 **Provision the context and the registry DID:**
 
 ```bash
@@ -1041,7 +1048,13 @@ pnm bootstrap request --out tr-request.json --label trust-registry
 pnm contexts reprovision --id trust-registry --recipient tr-request.json > tr-sealed.txt
 ```
 
-`pnm contexts reprovision` asks `Select an admin credential key for context 'trust-registry'`, lists the context's keys, and ends with **Create a new admin key**, which is the default (`Choice [N]:` shows its number). Press **Enter** to create a new key; don't pick one of the listed keys. Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
+A request from `pnm bootstrap request` declares that it can take up an admin grant, so `pnm contexts reprovision` mints no admin key. It enrols the request's own `did:key` (the **Client DID** that `pnm bootstrap request` printed) as a provisional admin of `trust-registry` for 24 hours, and seals a grant that carries no private key. The banner's `Admin DID:` line shows that `did:key`, marked provisional, and the command ends with the `pnm bootstrap open ... --out <credential.json>` command that takes the grant up and a request to confirm the `did:key` with the recipient over another channel. You are the recipient here, so check that `Admin DID:` matches the **Client DID**.
+
+Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry) within 24 hours, while the VTA is running. With a grant, `pnm bootstrap open --out` signs in to the VTA at its public URL with the request key, rolls the provisional entry over to a long-term key it mints, and writes that key's credential to `--out` in the same four-field format; it prints `Admin of context 'trust-registry' is now did:key:...`. If it stops partway, run the same command again before the grant lapses. The registry DID (5b) does not change.
+
+- `--mint-admin-key` seals a newly minted admin key into the bundle instead, as `pnm contexts provision` does, and `bootstrap open --out` then just writes it. `--grant` insists on the grant and refuses a request made with `--no-admin-grant`.
+- If an earlier reprovision of `trust-registry` left admin entries, the command lists them and asks `Revoke them once the new bundle is handed out? [Y/n]`. Press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.
+- If your VTA is a Fig release, make the request with `--no-admin-grant` (see [Step 5](#step-5-set-up-trust-registry)).
 
 ### Trust Registry exits asking for `PROFILE_CONFIG`
 
