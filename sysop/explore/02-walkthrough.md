@@ -11,9 +11,9 @@ Stand up the full VTI stack — VTA, Mediator, DID Hosting Daemon, Trust Registr
 
 | Release | VTA | PNM | Mediator | DID Hosting | Trust Registry | VTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| VTI-Fig | 0.87.2 | 0.66.2 | 0.56.0 | 0.12.0 | 0.32.0 | 0.35.2 |
+| `main`, 2026-12-09 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.33.0 | 0.47.0 |
 
-**Verified by an automated run.** These are the `VTI-Fig` builds that the `latest/` downloads in [Server Setup, Step 5](01-server-setup.md#step-5-install-service-binaries) serve. The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
+**Verified by an automated run.** These are the `main/` builds of 2026-12-09 from [Server Setup, Step 5](01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on). The Mediator and Trust Registry builds print no version; theirs are the versions of the source they were built from. The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
 
 ## Prerequisites
 
@@ -63,8 +63,13 @@ When prompted, use the values below. Replace `yourdomain.com` with your actual d
 | Audit-log retention (days) [28]: | Press **Enter** (use default) |
 | Data directory [data/vta]: | Press **Enter** (use default) |
 | Configure advanced server options (CORS, trusted proxy CIDRs, WebAuthn)? [y/N] | Press **Enter** (use default) |
-| Seed storage backend: | Press **Enter** (default: Config file) |
-| Enable hardened configuration? (encrypts the fjall store...) y/N | Press **Enter** (use default) |
+| Seed storage backend: | Nothing to choose: the wizard picks **Encrypted file (passphrase, systemd-creds or TPM key)** itself (see below) |
+| Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
+| Passphrase file (readable by the VTA user only; never put the passphrase in config) [/root/vta/seed.passphrase]: | Press **Enter** (use default) |
+| /root/vta/seed.passphrase does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
+| Encrypted file path (empty for `<data_dir>`/seed.enc): | Press **Enter** (use default) |
+
+**Seed storage:** the VTA always encrypts its store under a key derived from its seed, so it refuses to keep the seed in the clear. The wizard says so, and on a server with no TPM and no desktop keyring it leaves one backend, **Encrypted file**, which it selects without asking. It then creates `/root/vta/seed.passphrase` with a random passphrase, readable by root only, and encrypts the seed with it into `data/vta/seed.enc`. The VTA reads the passphrase file every time it starts. Back up `seed.passphrase` along with `config.toml`: it holds the seed's encryption key, so without it the seed cannot be decrypted (the mnemonic (1a) still recovers it).
 
 **DIDComm Messaging:**
 
@@ -222,7 +227,8 @@ vta contexts reprovision --id mediator --recipient bootstrap-request.json --out 
 The command outputs the bundle details:
 
 ```text
-Minted fresh admin key 'm/26'/2'/1'/3'' in context 'mediator'
+The recipient's request does not declare that it can take up an admin grant (an older pnm, an inline did:key, or a consumer that installs a credential file), so an admin key is minted here and sealed into the bundle. Pass --grant to require the grant instead.
+Minted a new admin key locally: did:key:z6Mk...
 Created ACL entry for did:key:z6Mk... in context 'mediator'
 
 ╔══════════════════════════════════════════════════════════════╗
@@ -247,6 +253,8 @@ Communicate the digest to the recipient out-of-band so they can run:
 > **⚠️ SAVE THIS** (3a)
 >
 > Save the **SHA-256 digest** — you will paste it in the Mediator session for OOB verification. Ignore the `pnm bootstrap open` command printed under it: the mediator wizard checks the digest itself.
+
+The first line is expected: the mediator wizard installs the admin credential from the bundle, so its request does not ask for the no-key admin grant a `pnm` recipient gets, and the VTA mints an admin key into the bundle. If you run the reprovision again for `mediator`, it lists the admin entries earlier reprovisions created and asks `Revoke them once the new bundle is handed out? [Y/n]`; press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.
 
 Move the bundle to the mediator directory:
 
@@ -304,7 +312,7 @@ Press **Enter** to continue.
 | Configure transport security: | Choose **No SSL (use TLS-terminating proxy)** (default) |
 | Configure authentication tokens: | Choose **Generate a fresh JWT signing key (recommended)** (default) |
 | Network access posture: | Choose **Open network (default)**. The cursor may start on **Closed network**, so move up to it before pressing Enter |
-| CORS policy: | Choose **Allow any origin** |
+| CORS policy: | Choose **Allow any origin (\*)**. The cursor starts on **Deny all cross-origin (default)**, so move down one to it before pressing Enter |
 
 **Database:**
 
@@ -583,6 +591,8 @@ cd ~/vta
 nohup vta > log.txt 2>&1 &
 ```
 
+The VTA's log warns `[hcp] client_operator is not set`. It only affects how HCP grants name the client operator, which this walkthrough doesn't use, so it is harmless here.
+
 Register the DID Hosting Daemon with the VTA:
 
 ```bash
@@ -629,14 +639,21 @@ Bootstrap request written to tr-request.json
 
   Bundle-Id:  <id>
   Client DID: did:key:z6Mk...
-  Seed saved: /root/.config/pnm/bootstrap-secrets/<id>.key
+  Seed saved: /root/.config/pnm/bootstrap-secrets/<id>.v2.key
+  Suite:      version 2 (X-Wing, post-quantum)
 
-Hand the request to the producer. They will return an armored bundle.
+Hand the request file itself to the producer (it carries the post-quantum key;
+the Client DID and Bundle-Id alone are not enough).
+They will return an armored bundle.
 Verify the SHA-256 digest they print to you out-of-band, then run:
   pnm bootstrap open --bundle <file> --expect-digest <hex>
 ```
 
-Nothing needs saving from this output. The request file holds only a public key and a nonce. The seed file is what opens the bundle in a moment, and it is single-use.
+Nothing needs saving from this output. The request file holds only public keys and a nonce; `version 2` means the bundle will be sealed with a post-quantum key as well as a classical one. The seed file is what opens the bundle in a moment, and it is single-use.
+
+The request also declares, signed by its key, that this `pnm` can take up a no-key context admin grant. `pnm contexts provision` below does not use that; only a reprovision does (see [Trust Registry context already exists](#trust-registry-context-already-exists)).
+
+> **VTA from a Fig release?** A Fig `pnm` or `vta` is older than both the post-quantum (version 2) request and the admin-grant declaration, so it refuses a default request with ``unknown field `kem_key` `` (or, for a version 1 request, ``unknown field `accepts` ``). Make the request with `pnm bootstrap request --classical --no-admin-grant --out tr-request.json --label trust-registry` instead. The bundle you get back is then X25519-only, not post-quantum; nothing else in this step changes.
 
 **Provision the context and the registry DID:**
 
@@ -823,9 +840,17 @@ Then switch back to the terminal running the wizard:
 | Where should the VTC DID be published?: | Press **Enter** (use default: did-hosting-daemon) |
 | did:webvh path (blank → server-assigned) []: | `vtc` |
 
-**Seed storage backend:**
+**Secret storage:**
 
-- Choose: **Config file (hex-encoded seed in config.toml)**
+| Prompt | Action |
+| --- | --- |
+| Secret storage backend: | Nothing to choose: the wizard picks **Encrypted file (passphrase, systemd-creds or TPM key)** itself (see below) |
+| Key-encryption key source: | Press **Enter** (default: **Passphrase in a file**) |
+| Passphrase file (readable by the VTC user only; never put the passphrase in config) [/root/vtc/seed.passphrase]: | Press **Enter** (use default) |
+| /root/vtc/seed.passphrase does not exist. Create it with a random passphrase (mode 0600)? [Y/n] | Press **Enter** (use default) |
+| Encrypted file path (empty for `<data_dir>`/secret.enc): | Press **Enter** (use default) |
+
+The VTC encrypts its store under a key derived from its key bundle, so the wizard does not offer to keep the bundle in the clear (in `config.toml` or a plaintext file) and says so. On a server with no desktop keyring that leaves one backend, **Encrypted file**, which it selects without asking. (Where it does show a list, press **Enter**: **Encrypted file** is the default on Linux.) On a host with no TPM, the key source defaults to **Passphrase in a file**, and the wizard then creates `/root/vtc/seed.passphrase` with a random passphrase, readable by root only, and encrypts the key bundle with it into `data/secret.enc`. The VTC reads the passphrase file every time it starts. Back up the VTC's `seed.passphrase` along with its `config.toml`: without it the key bundle cannot be decrypted (an encrypted VTC backup still restores it).
 
 The wizard then displays:
 
@@ -1023,7 +1048,13 @@ pnm bootstrap request --out tr-request.json --label trust-registry
 pnm contexts reprovision --id trust-registry --recipient tr-request.json > tr-sealed.txt
 ```
 
-Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry). The registry DID (5b) does not change.
+A request from `pnm bootstrap request` declares that it can take up an admin grant, so `pnm contexts reprovision` mints no admin key. It enrols the request's own `did:key` (the **Client DID** that `pnm bootstrap request` printed) as a provisional admin of `trust-registry` for 24 hours, and seals a grant that carries no private key. The banner's `Admin DID:` line shows that `did:key`, marked provisional, and the command ends with the `pnm bootstrap open ... --out <credential.json>` command that takes the grant up and a request to confirm the `did:key` with the recipient over another channel. You are the recipient here, so check that `Admin DID:` matches the **Client DID**.
+
+Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry) within 24 hours, while the VTA is running. With a grant, `pnm bootstrap open --out` signs in to the VTA at its public URL with the request key, rolls the provisional entry over to a long-term key it mints, and writes that key's credential to `--out` in the same four-field format; it prints `Admin of context 'trust-registry' is now did:key:...`. If it stops partway, run the same command again before the grant lapses. The registry DID (5b) does not change.
+
+- `--mint-admin-key` seals a newly minted admin key into the bundle instead, as `pnm contexts provision` does, and `bootstrap open --out` then just writes it. `--grant` insists on the grant and refuses a request made with `--no-admin-grant`.
+- If an earlier reprovision of `trust-registry` left admin entries, the command lists them and asks `Revoke them once the new bundle is handed out? [Y/n]`. Press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.
+- If your VTA is a Fig release, make the request with `--classical --no-admin-grant` (see [Step 5](#step-5-set-up-trust-registry)).
 
 ### Trust Registry exits asking for `PROFILE_CONFIG`
 
