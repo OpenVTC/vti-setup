@@ -2,6 +2,8 @@
 
 Setup guides for the **Verifiable Trust Infrastructure** stack — VTA, DID Host, and the DIDComm Mediator — and for the things people do on top of it.
 
+> **Which branch?** This repository has two long-lived branches. [`main`](https://github.com/OpenVTC/vti-setup/tree/main) holds the guides for the last VTI release, verified on that release's builds; follow it unless you want to try what's coming. [`development`](https://github.com/OpenVTC/vti-setup/tree/development) holds the guides for the next release, verified on the services' current `main/` builds, which change as the projects merge work, so expect rough edges between runs. If you follow `development`, take the setup script in [Explore 01, Step 3](sysop/explore/01-server-setup.md#step-3-run-the-setup-script) from it too: replace `main` with `development` in the script's download URL. At each release, `development` is merged into `main`. The [Versions](#versions) section says which builds the branch you're reading was verified on. To contribute, open pull requests against `development`.
+
 The repo is organized by **who you are**, not by which service you're touching. Pick your role and follow the path.
 
 ---
@@ -30,11 +32,11 @@ You run the VTI services so the other two can do their jobs. Provision the host,
 
 ## Versions
 
-The guides track coordinated VTI releases, not nightly builds. They are currently verified on **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
+The guides track coordinated VTI releases, not nightly builds. The last release is **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Ahead of the next release, the walkthrough and developer guides are verified on the `main` builds of 2026-12-11, which [Server Setup](sysop/explore/01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on) shows how to install. Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
 
 Nightly builds are still published, and [Server Setup](sysop/explore/01-server-setup.md#step-5-install-service-binaries) shows how to install them. They can be ahead of the guides, and they are only kept for a week or two, so a run on them can't be reproduced later. The guides are updated once per release, when every page is re-run on the release's builds.
 
-Two parts are not on VTI-Fig:
+Two parts are not on those builds:
 
 - [Explore 03](sysop/explore/03-verifiable-git-infrastructure.md) was a one-off run on the **2026-10-22 nightly**. It needs a GitHub organization owner, so it isn't re-run with each release.
 - The VTA Farm path of [developer 01](developer/01-personal-vta.md) needs an email sign-up, so the automated runs skip it. Its page says which parts are older.
