@@ -11,9 +11,9 @@ Stand up the full VTI stack — VTA, Mediator, DID Hosting Daemon, Trust Registr
 
 | Release | VTA | PNM | Mediator | DID Hosting | Trust Registry | VTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| `main`, 2026-12-09 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.33.0 | 0.47.0 |
+| `main`, 2026-12-11 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.33.0 | 0.47.0 |
 
-**Verified by an automated run.** These are the `main/` builds of 2026-12-09 from [Server Setup, Step 5](01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on). The Mediator and Trust Registry builds print no version; theirs are the versions of the source they were built from. The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
+**Verified by an automated run.** These are the `main/` builds of 2026-12-11 from [Server Setup, Step 5](01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on). The wizards were driven through tmux on a fresh Ubuntu 26.04 server, and the browser and passkey screens (the DID Hosting Daemon's enrollment, and the VTC's claim, sign-in and signing set-up) through headless Chromium with a virtual passkey. Not tested with a hardware security key.
 
 ## Prerequisites
 
@@ -789,6 +789,7 @@ When prompted, use the values below. Replace `yourdomain.com` with your actual d
 | Second administrator DID (blank for none): | Press **Enter** (use default) |
 | Run as a single-administrator community? [y/N] | Select **y** |
 | Messaging mediator (TSP / DIDComm): | Press **Enter** (default: **Use the VTA's mediator**) |
+| Open the VTC's own account on the mediator when it connects? [Y/n] | Press **Enter** (use default; it matters only on an explicit-allow mediator, and is harmless on this box's **Open network** one) |
 | Transports (space to toggle, enter to confirm): | Press **Enter** (use default: TSP & DIDComm) |
 | Provisioning transport: | Press **Enter** (default: **Automatic (TSP → DIDComm → REST)**) |
 
@@ -1050,7 +1051,20 @@ pnm contexts reprovision --id trust-registry --recipient tr-request.json > tr-se
 
 A request from `pnm bootstrap request` declares that it can take up an admin grant, so `pnm contexts reprovision` mints no admin key. It enrols the request's own `did:key` (the **Client DID** that `pnm bootstrap request` printed) as a provisional admin of `trust-registry` for 24 hours, and seals a grant that carries no private key. The banner's `Admin DID:` line shows that `did:key`, marked provisional, and the command ends with the `pnm bootstrap open ... --out <credential.json>` command that takes the grant up and a request to confirm the `did:key` with the recipient over another channel. You are the recipient here, so check that `Admin DID:` matches the **Client DID**.
 
-Save the new digest from the banner, then continue from **Open the sealed bundle** in [Step 5](#step-5-set-up-trust-registry) within 24 hours, while the VTA is running. With a grant, `pnm bootstrap open --out` signs in to the VTA at its public URL with the request key, rolls the provisional entry over to a long-term key it mints, and writes that key's credential to `--out` in the same four-field format; it prints `Admin of context 'trust-registry' is now did:key:...`. If it stops partway, run the same command again before the grant lapses. The registry DID (5b) does not change.
+Save the new digest from the banner, then open the bundle within 24 hours, while the VTA is running. Write the credential to a **new** file, not to the `vta-credential.json` an earlier run may have left, and then move it into place:
+
+```bash
+cd ~/trust-registry
+pnm bootstrap open \
+  --bundle tr-sealed.txt \
+  --expect-digest <new SHA-256 digest> \
+  --out /root/trust-registry/vta-credential.new.json
+mv vta-credential.new.json vta-credential.json
+```
+
+With a grant, `pnm bootstrap open --out` signs in to the VTA at its public URL with the request key, rolls the provisional entry over to a long-term key it mints, and writes that key's credential to `--out` in the same four-field format; it prints `Admin of context 'trust-registry' is now did:key:...`, and that `did:key` must match the `did` in the file. If it stops partway, run the same command again, with the same `--out` path, before the grant lapses. The registry DID (5b) does not change.
+
+The new path matters because `open` treats a file already at `--out` as its own interrupted attempt and takes up the grant with the key in that file. With a credential left from Step 5, that changes nothing at the VTA, yet it reports the grant taken up, the request key's provisional entry stays until the next reprovision revokes it or it lapses, and the request's seed is spent, so you have to start again from a fresh request.
 
 - `--mint-admin-key` seals a newly minted admin key into the bundle instead, as `pnm contexts provision` does, and `bootstrap open --out` then just writes it. `--grant` insists on the grant and refuses a request made with `--no-admin-grant`.
 - If an earlier reprovision of `trust-registry` left admin entries, the command lists them and asks `Revoke them once the new bundle is handed out? [Y/n]`. Press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.

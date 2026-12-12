@@ -7,7 +7,7 @@
 
 | Release | OpenVTC | VTA | PNM | Mediator | DID Hosting | VTC |
 | --- | --- | --- | --- | --- | --- | --- |
-| `main`, 2026-12-09 | 0.10.0 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.47.0 |
+| `main`, 2026-12-11 | 0.10.0 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 | 0.47.0 |
 
 **Verified by an automated run** on a fresh Ubuntu 26.04 server, joining the community from the [explore walkthrough](../sysop/explore/02-walkthrough.md): OpenVTC was driven through tmux, and the admin's side in the VTC console through headless Chromium with a virtual passkey. Not tested on macOS, Windows/WSL, or with a hardware security key. See [Versions](../README.md#versions).
 

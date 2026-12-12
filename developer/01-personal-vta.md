@@ -7,7 +7,7 @@
 
 | Release | VTA | PNM | Mediator | DID Hosting |
 | --- | --- | --- | --- | --- |
-| `main`, 2026-12-09 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 |
+| `main`, 2026-12-11 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 |
 
 **Path B was verified by an automated run** on a fresh Ubuntu 26.04 server: every wizard was driven through tmux and its screens compared with this page. Not tested on macOS, Windows/WSL, or with a hardware security key. **Path A is not part of the automated runs**, because VTA Farm's sign-up needs an email address. Its PNM step below matches the VTI-Fig `pnm`, but its VTA Farm screens past the sign-up form are from an earlier release. See [Versions](../README.md#versions).
 
