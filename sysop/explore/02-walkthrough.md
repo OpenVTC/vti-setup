@@ -653,7 +653,7 @@ Nothing needs saving from this output. The request file holds only public keys a
 
 The request also declares, signed by its key, that this `pnm` can take up a no-key context admin grant. `pnm contexts provision` below does not use that; only a reprovision does (see [Trust Registry context already exists](#trust-registry-context-already-exists)).
 
-> **VTA from a Fig release?** A `pnm` or `vta` older than the admin-grant change, which includes every Fig release, refuses a request carrying that declaration with ``unknown field `accepts` ``. Make the request with `pnm bootstrap request --no-admin-grant --out tr-request.json --label trust-registry` instead; nothing else in this step changes.
+> **VTA from a Fig release?** A Fig `pnm` or `vta` is older than both the post-quantum (version 2) request and the admin-grant declaration, so it refuses a default request with ``unknown field `kem_key` `` (or, for a version 1 request, ``unknown field `accepts` ``). Make the request with `pnm bootstrap request --classical --no-admin-grant --out tr-request.json --label trust-registry` instead. The bundle you get back is then X25519-only, not post-quantum; nothing else in this step changes.
 
 **Provision the context and the registry DID:**
 
@@ -1054,7 +1054,7 @@ Save the new digest from the banner, then continue from **Open the sealed bundle
 
 - `--mint-admin-key` seals a newly minted admin key into the bundle instead, as `pnm contexts provision` does, and `bootstrap open --out` then just writes it. `--grant` insists on the grant and refuses a request made with `--no-admin-grant`.
 - If an earlier reprovision of `trust-registry` left admin entries, the command lists them and asks `Revoke them once the new bundle is handed out? [Y/n]`. Press **Enter** to revoke them, or pass `--revoke-previous` or `--keep-previous` to decide up front.
-- If your VTA is a Fig release, make the request with `--no-admin-grant` (see [Step 5](#step-5-set-up-trust-registry)).
+- If your VTA is a Fig release, make the request with `--classical --no-admin-grant` (see [Step 5](#step-5-set-up-trust-registry)).
 
 ### Trust Registry exits asking for `PROFILE_CONFIG`
 
