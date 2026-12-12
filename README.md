@@ -2,6 +2,8 @@
 
 Setup guides for the **Verifiable Trust Infrastructure** stack — VTA, DID Host, and the DIDComm Mediator — and for the things people do on top of it.
 
+> **Which branch?** This repository has two long-lived branches. [`main`](https://github.com/OpenVTC/vti-setup/tree/main) holds the guides for the last VTI release, verified on that release's builds; follow it unless you want to try what's coming. [`development`](https://github.com/OpenVTC/vti-setup/tree/development) holds the guides for the next release, verified on the services' current `main/` builds, which change as the projects merge work, so expect rough edges between runs. If you follow `development`, take the setup script in [Explore 01, Step 3](sysop/explore/01-server-setup.md#step-3-run-the-setup-script) from it too: replace `main` with `development` in the script's download URL. At each release, `development` is merged into `main`. The [Versions](#versions) section says which builds the branch you're reading was verified on. To contribute, open pull requests against `development`.
+
 The repo is organized by **who you are**, not by which service you're touching. Pick your role and follow the path.
 
 ---
