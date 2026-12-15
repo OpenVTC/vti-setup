@@ -7,7 +7,7 @@
 
 | Release | OpenVTC | VTA | PNM | Mediator | DID Hosting |
 | --- | --- | --- | --- | --- | --- |
-| `main`, 2026-12-11 | 0.10.0 | 0.100.0 | 0.79.0 | 0.62.0 | 0.13.0 |
+| `main`, 2026-12-15 | 0.10.0 | 0.103.0 | 0.82.0 | 0.64.0 | 0.13.0 |
 
 **Verified by an automated run** on a fresh Ubuntu 26.04 server, against a Personal VTA set up with [Path B of 01](01-personal-vta.md#path-b--vta-the-hard-way-self-hosted): the wizard was driven through tmux and its screens compared with this page. Secrets were kept with `OPENVTC_SECURE_STORE=file`, as on a headless machine. Not tested on macOS, Windows/WSL, with a desktop OS keyring, or with a hardware security key. See [Versions](../README.md#versions).
 

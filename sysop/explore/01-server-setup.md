@@ -128,7 +128,7 @@ Saves 15–40 minutes of build time depending on your hardware.
 
 #### Main builds (what this version of the guides was verified on)
 
-Builds from each project's `main` branch. This version of the guides was last verified on the `main/` builds of 2026-12-11; the **Verified with** table on each page names them. They change whenever a project merges to `main`, and their version numbers are not always bumped, so a later download can differ from what the guides show.
+Builds from each project's `main` branch. This version of the guides was last verified on the `main/` builds of 2026-12-15; the **Verified with** table on each page names them. They change whenever a project merges to `main`, and their version numbers are not always bumped, so a later download can differ from what the guides show.
 
 ```bash
 curl -O https://download.firstperson.dev/vta/main/vta
