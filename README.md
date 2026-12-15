@@ -32,7 +32,7 @@ You run the VTI services so the other two can do their jobs. Provision the host,
 
 ## Versions
 
-The guides track coordinated VTI releases, not nightly builds. The last release is **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Ahead of the next release, the walkthrough and developer guides are verified on the `main` builds of 2026-12-11, which [Server Setup](sysop/explore/01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on) shows how to install. Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
+The guides track coordinated VTI releases, not nightly builds. The last release is **VTI-Fig** ([release notes](https://github.com/OpenVTC/openvtc/releases/tag/VTI-Fig)). Ahead of the next release, the walkthrough and developer guides are verified on the `main` builds of 2026-12-15, which [Server Setup](sysop/explore/01-server-setup.md#main-builds-what-this-version-of-the-guides-was-verified-on) shows how to install. Each guide states the builds it was verified with in a **Verified with** table near the top; trust that table over anything else.
 
 Nightly builds are still published, and [Server Setup](sysop/explore/01-server-setup.md#step-5-install-service-binaries) shows how to install them. They can be ahead of the guides, and they are only kept for a week or two, so a run on them can't be reproduced later. The guides are updated once per release, when every page is re-run on the release's builds.
 
